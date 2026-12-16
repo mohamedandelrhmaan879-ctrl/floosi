@@ -50,7 +50,9 @@ li.item{
   display:flex;align-items:center;gap:12px;background:var(--card);
   border-radius:16px;padding:13px 14px;box-shadow:0 1px 2px rgba(20,15,10,.05);
 }
-.ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:18px;flex:none}
+.ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none}
+.ic svg,.chip svg{width:20px;height:20px}
+.empty svg{width:34px;height:34px;opacity:.55}
 .who{flex:1;min-width:0}
 .who .cat{font-size:15px;font-weight:700}
 .who .time{font-size:12px;color:var(--muted);margin-top:2px}
@@ -109,21 +111,22 @@ li.item{
   box-shadow:0 1px 2px rgba(20,15,10,.05);
 }
 .keys button:active{background:#EFEAE0}
-.keys button.del2{font-size:20px;color:var(--muted)}
+.keys button.del2{color:var(--muted);display:grid;place-items:center}
+.keys button.del2 svg{width:22px;height:22px}
 .chips{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:14px}
 .chip{
   border:0;background:var(--card);border-radius:15px;padding:10px 2px 9px;cursor:pointer;
   font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;
   box-shadow:0 1px 2px rgba(20,15,10,.05);
 }
-.chip span{font-size:19px;line-height:1}
+.chip span{height:20px;display:block}
 .chip em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--ink)}
 .chip:active{transform:scale(.96)}
 .hint{text-align:center;font-size:12px;color:var(--muted);margin-top:10px;min-height:16px}
 .shake{animation:sh .3s}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .toast{
-  position:fixed;inset-inline:0;bottom:96px;display:flex;justify-content:center;pointer-events:none;z-index:30;
+  position:fixed;inset-inline:0;bottom:104px;display:flex;justify-content:center;pointer-events:none;z-index:30;
 }
 .toast div{
   background:#16130F;color:#fff;font-size:13.5px;font-weight:600;padding:10px 16px;border-radius:99px;
@@ -153,11 +156,11 @@ li.item{
     <div class="grab"></div>
     <h2>المبلغ</h2>
     <div class="entry"><div class="v zero" id="amt">0<small>ج.م</small></div></div>
-    <div class="keys">
+    <div class="keys" dir="ltr">
       <button onclick="key('1')">1</button><button onclick="key('2')">2</button><button onclick="key('3')">3</button>
       <button onclick="key('4')">4</button><button onclick="key('5')">5</button><button onclick="key('6')">6</button>
       <button onclick="key('7')">7</button><button onclick="key('8')">8</button><button onclick="key('9')">9</button>
-      <button onclick="key('.')">.</button><button onclick="key('0')">0</button><button class="del2" onclick="key('del')">⌫</button>
+      <button onclick="key('.')">.</button><button onclick="key('0')">0</button><button class="del2" onclick="key('del')" id="bksp"></button>
     </div>
     <div class="chips" id="chips"></div>
     <div class="hint" id="hint">اكتب المبلغ واضغط على النوع</div>
@@ -167,12 +170,22 @@ li.item{
 <div class="toast" id="toast"><div></div></div>
 
 <script>
+const ICONS={
+  food:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="3.2"/></svg>',
+  ride:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 14.5h15"/><path d="M6.5 14.5v-4a2.2 2.2 0 0 1 2.2-2.2h6.6a2.2 2.2 0 0 1 2.2 2.2v4"/><circle cx="7.8" cy="17" r="1.6"/><circle cx="16.2" cy="17" r="1.6"/></svg>',
+  bill:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.2h12v17.6l-3-1.8-3 1.8-3-1.8-3 1.8Z"/><path d="M9.2 8.4h5.6M9.2 12h5.6"/></svg>',
+  pharm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="8.6" width="17.6" height="6.8" rx="3.4" transform="rotate(-45 12 12)"/><path d="M9.2 9.2 14.8 14.8"/></svg>',
+  misc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.8 8.2h12.4l1 12.2H4.8Z"/><path d="M9.2 8.2V6.4a2.8 2.8 0 0 1 5.6 0v1.8"/></svg>',
+  wallet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3.2"/><path d="M3 10.5h18"/><circle cx="16.8" cy="15" r="1.1" fill="currentColor" stroke="none"/></svg>',
+  bars:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V13M12 20V7M19 20v-9"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5 3.5 12 9 18.5"/><path d="M3.5 12h11a6 6 0 0 0 6-6"/></svg>'
+};
 const CATS=[
-  {id:'food', name:'أكل',    emoji:'🍽️', color:'#E8663D', bg:'#FBEAE3'},
-  {id:'ride', name:'مواصلات',emoji:'🚕', color:'#2E7BC4', bg:'#E6EFF9'},
-  {id:'bill', name:'فاتورة', emoji:'🧾', color:'#8A5CD6', bg:'#F0E9FB'},
-  {id:'pharm',name:'صيدلية', emoji:'💊', color:'#2FA37A', bg:'#E4F4EE'},
-  {id:'misc', name:'حاجات',  emoji:'🛍️', color:'#B08A3E', bg:'#F7EFDE'}
+  {id:'food', name:'أكل',    icon:'food', color:'#E8663D', bg:'#FBEAE3'},
+  {id:'ride', name:'مواصلات',icon:'ride', color:'#2E7BC4', bg:'#E6EFF9'},
+  {id:'bill', name:'فاتورة', icon:'bill', color:'#8A5CD6', bg:'#F0E9FB'},
+  {id:'pharm',name:'صيدلية', icon:'pharm', color:'#2FA37A', bg:'#E4F4EE'},
+  {id:'misc', name:'حاجات',  icon:'misc', color:'#B08A3E', bg:'#F7EFDE'}
 ];
 const CAT=k=>CATS.find(c=>c.id===k)||CATS[4];
 const KEY='floosi.v1';
@@ -198,19 +211,19 @@ function render(){
     const total=todayItems.reduce((s,i)=>s+i.amount,0);
     let html='<section class="hero"><div class="lbl">صرفت النهاردة</div>'+
       '<div class="num">'+fmt(total)+'<small>ج.م</small></div>'+
-      '<div class="sub">'+now.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+'</div></section>';
+      '<div class="sub">'+now.toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long'})+'</div></section>';
     if(todayItems.length){
       html+='<ul class="items">'+todayItems.slice().sort((a,b)=>b.ts-a.ts).map(i=>{
         const c=CAT(i.cat);
         return '<li class="item" data-id="'+i.id+'">'+
-          '<div class="ic" style="background:'+c.bg+'">'+c.emoji+'</div>'+
+          '<div class="ic" style="background:'+c.bg+';color:'+c.color+'">'+ICONS[c.icon]+'</div>'+
           '<div class="who"><div class="cat">'+c.name+'</div><div class="time">'+timeStr(i.ts)+'</div></div>'+
           '<div class="amt">'+fmt(i.amount)+'<small>ج.م</small></div>'+
           '<button class="del'+(armed===i.id?' arm':'')+'" onclick="del(event,\''+i.id+'\')">'+(armed===i.id?'احذف؟':'×')+'</button>'+
         '</li>';
       }).join('')+'</ul>';
     }else{
-      html+='<div class="empty"><span>🪙</span>لسه مفيش حاجة النهاردة.<br>اضغط «سجّل مصروف» أول ما تدفع.</div>';
+      html+='<div class="empty"><span>'+ICONS.wallet+'</span>لسه مفيش حاجة النهاردة.<br>اضغط «سجّل مصروف» أول ما تدفع.</div>';
     }
     v.innerHTML=html;
   }else{
@@ -224,11 +237,11 @@ function render(){
       '<div class="count">'+items.length+(items.length===1?' مصروف':' مصروف')+'</div></div>';
     if(total>0){
       html+='<div class="bars">'+byCat.filter(x=>x.sum>0).map(x=>
-        '<div class="bar"><div class="top"><span>'+x.c.emoji+' '+x.c.name+'</span><em>'+fmt(x.sum)+' ج.م</em></div>'+
+        '<div class="bar"><div class="top"><span>'+x.c.name+'</span><em>'+fmt(x.sum)+' ج.م</em></div>'+
         '<div class="track"><div class="fill" style="width:'+Math.max(6,(x.sum/max)*100)+'%;background:'+x.c.color+'"></div></div></div>'
       ).join('')+'</div>';
     }else{
-      html+='<div class="empty"><span>📊</span>مفيش مصاريف الشهر ده لسه.</div>';
+      html+='<div class="empty"><span>'+ICONS.bars+'</span>مفيش مصاريف الشهر ده لسه.</div>';
     }
     v.innerHTML=html;
   }
@@ -244,7 +257,7 @@ function setTab(t){
 
 function renderChips(){
   document.getElementById('chips').innerHTML=CATS.map(c=>
-    '<button class="chip" onclick="saveEntry(\''+c.id+'\')"><span>'+c.emoji+'</span><em>'+c.name+'</em></button>'
+    '<button class="chip" onclick="saveEntry(\''+c.id+'\')"><span style="color:'+c.color+'">'+ICONS[c.icon]+'</span><em>'+c.name+'</em></button>'
   ).join('');
 }
 
@@ -312,6 +325,7 @@ function toast(msg){
   toastTimer=setTimeout(()=>el.classList.remove('on'),1800);
 }
 
+document.getElementById('bksp').innerHTML=ICONS.back;
 renderChips();
 render();
 setInterval(()=>{ if(tab==='today') render(); }, 60000);
